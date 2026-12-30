@@ -1,0 +1,12 @@
+{
+ "ink": "#0d0c0a",
+ "raised": "#1b1917",
+ "text": "#eeebe4",
+ "dim": "#b4b1aa",
+ "line": "rgba(238,235,228,0.1)",
+ "accent": "#f0967f",
+ "onAccent": "#0d0c0a",
+ "ok": "#7ccd8e",
+ "error": "#ed756e",
+ "surfaceSolid": "#1a1917"
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">MediaDeck</title>
+  <rect width="64" height="64" rx="14" fill="#0d0c0a"/>
+  <rect x="13" y="16.5" width="38" height="26" rx="5.5" fill="none" stroke="#eeebe4" stroke-width="5"/>
+  <path d="M26 49.5h12" stroke="#eeebe4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28.5 24.5v10l8.5-5z" fill="#f0967f" stroke="#f0967f" stroke-width="3" stroke-linejoin="round"/>
+</svg>
