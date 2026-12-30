@@ -3,6 +3,7 @@
 import { callable } from '@decky/api';
 import * as inv from './invidious';
 import { ago, byline, colon, compact, locale, tr, viewers } from './i18n';
+import { hourOf } from './steamClock';
 import { instanceError } from './errors';
 import { defaultSeason, nextLabel as nextWords, type NextEpisode, type Season } from './jfrules';
 import { forget, jellyfinPlace } from './recent';
@@ -511,7 +512,7 @@ const JF_CLIENT = 'MediaDeck';
 const JF_DEVICE = 'mediadeck-steam';
 export const jfDevice = () => cached?.jellyfin?.device || JF_DEVICE;
 export function jfAuth(token = '') {
-  return `MediaBrowser Client="${JF_CLIENT}", Device="${encodeURIComponent(device)}", DeviceId="${jfDevice()}", Version="0.44.0"${token ? `, Token="${token}"` : ''}`;
+  return `MediaBrowser Client="${JF_CLIENT}", Device="${encodeURIComponent(device)}", DeviceId="${jfDevice()}", Version="0.44.1"${token ? `, Token="${token}"` : ''}`;
 }
 export async function jf(path: string) {
   const s = (await settings()).jellyfin;
@@ -797,7 +798,7 @@ export async function jellyfinItem(id: string): Promise<JfItem> {
   const ep = x.Type === 'Episode' ? `${tr('Saison', 'Season')} ${x.ParentIndexNumber ?? '?'} · ${tr('Épisode', 'Episode')} ${x.IndexNumber ?? '?'}` : '';
   const duration = x.RunTimeTicks ? x.RunTimeTicks / 1e7 : 0, position = jellyfinPlace(x.Id, x.UserData);
   const left = duration - position;
-  const endsAt = duration ? new Date(Date.now() + left * 1000).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : undefined;
+  const endsAt = duration ? hourOf(Date.now() + left * 1000) : undefined;
   return { id: x.Id, type: x.Type, title: x.Name, sub: [x.SeriesName, ep].filter(Boolean).join(' · '), overview: x.Overview || '', tagline: (x.Taglines || [])[0],
     facts: [x.ProductionYear, x.OfficialRating, x.CommunityRating ? `★ ${x.CommunityRating.toLocaleString(locale, { maximumFractionDigits: 1 })}` : '',
             duration ? (x.Type === 'Series' ? `${Math.round(duration / 60)} min ${tr('par épisode', 'per episode')}` : human(duration)) : '',

@@ -1,6 +1,6 @@
 {
   "name": "mediadeck",
-  "version": "0.44.0",
+  "version": "0.44.1",
   "description": "YouTube (no instance needed, or through Piped/Invidious), Twitch, Kick and Jellyfin in a Steam tab, made for the controller.",
   "type": "module",
   "scripts": {

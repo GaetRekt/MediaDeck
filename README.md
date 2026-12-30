@@ -22,14 +22,14 @@ Steam est en français, anglais sinon.
 
 | | |
 |---|---|
-| <img src="assets/screenshots/twitch.jpg" alt="Onglet Twitch : les directs les plus regardés en mosaïque" width="420"> | <img src="assets/screenshots/sheet.jpg" alt="Fiche d'une vidéo : lire, la chaîne, ajouter à la file, plus tard, s'abonner, description, à suivre" width="420"> |
+| <img src="assets/screenshots/twitch.jpg" alt="Onglet Twitch : les directs les plus regardés en mosaïque" width="420"> | <img src="assets/screenshots/sheet.jpg" alt="Fiche d'une vidéo : lire, la chaîne, ajouter à la file, plus tard, s'abonner, description" width="420"> |
 | <img src="assets/screenshots/player.jpg" alt="Lecteur plein écran : titre, heure de fin, barre de progression avec le segment sponsorisé, légende des boutons" width="420"> | <img src="assets/screenshots/settings.jpg" alt="Onglet Paramètres, rubrique Notifications" width="420"> |
 
 <p align="center"><img src="assets/screenshots/appearance.jpg" alt="Paramètres › Apparence : la portée (suivre la console), les six palettes en cartes (Escales choisie), puis la couleur de chaque lieu, nommée (ambre, bleu ciel, brique…)" width="860"></p>
 
 <p align="center"><img src="assets/screenshots/mini.jpg" alt="Le mini-lecteur en haut à droite de l'accueil de la console" width="640"></p>
 
-<sub>Captures prises sur une console de salon sous Linux, Steam en français. La vidéo lue est un court métrage libre (Big Buck Bunny, Blender Foundation, CC BY).</sub>
+<sub>Captures prises sur une console de salon sous Linux, Steam en français. La vidéo lue est <a href="https://peach.blender.org/">Big Buck Bunny</a>, © 2008 Blender Foundation, sous licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">Creative Commons Attribution 3.0 (CC BY 3.0)</a>.</sub>
 
 ## Sommaire
 

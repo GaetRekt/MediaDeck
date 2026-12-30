@@ -7,6 +7,7 @@ import { MediaDeckPage, OpenPage, PLAY_ROUTE, PlayerPage, openHome, openTab, ope
 import { Host, NowPlaying } from './host';
 import * as session from './session';
 import { plain, setBackendLanguage, tr } from './i18n';
+import { followSteamClock } from './steamClock';
 import * as notify from './notify';
 import { publish } from './nowplaying';
 import { onGameActivity, playing as gamePlaying, refresh as gameNow, startGameWatch } from './game';
@@ -169,6 +170,7 @@ export default definePlugin(() => {
   // « in use » while something plays — an « idle » lock of logind that ConsoleDeck respects (no update, restart
   // or sleep over a film). The screen saver's inhibition too, only while it really plays (released at the pause),
   // and the drop of the volume while the game is loud (guards.ts); the queue of videos (playQueue.ts).
+  const stopClock = followSteamClock();      // the player's time on Steam's 12 or 24 hours
   const stopGuards = startGuards();
   const stopQueue = startQueue();
   // MediaDeck as an MPRIS2 player on the session bus while something plays (mpris.ts, setting `mpris`).
@@ -188,6 +190,6 @@ export default definePlugin(() => {
     // section titles without a theme, every rule inside the panel's own box (ui/console.tsx)
     content: <CxQamPanel><CxStyle /><PlacePanel /></CxQamPanel>,
     icon: <FaPlayCircle />,
-    onDismount() { session.stop(); unpublish(); unwatchQam(); stopGuards(); stopQueue(); leaveLook(); stopMpris(); stopCast(); stopUpdates(); unphoneLook(); gone = true; untab(); tab.stop(); menu.stop(); routerHook.removeGlobalComponent('MediaDeckPlayer'); routerHook.removeRoute(ROUTE); routerHook.removeRoute(OPEN_ROUTE); routerHook.removeRoute(PLAY_ROUTE); notify.stop(); unwatch?.(); unhistory(); unplace(); stopUpdateAfter(); unmark(); askLengthWith(null); stopJfContinue(); stopGame(); },
+    onDismount() { session.stop(); unpublish(); unwatchQam(); stopGuards(); stopQueue(); leaveLook(); stopMpris(); stopCast(); stopUpdates(); unphoneLook(); gone = true; untab(); tab.stop(); menu.stop(); routerHook.removeGlobalComponent('MediaDeckPlayer'); routerHook.removeRoute(ROUTE); routerHook.removeRoute(OPEN_ROUTE); routerHook.removeRoute(PLAY_ROUTE); notify.stop(); unwatch?.(); unhistory(); unplace(); stopUpdateAfter(); unmark(); askLengthWith(null); stopClock(); stopJfContinue(); stopGame(); },
   };
 });

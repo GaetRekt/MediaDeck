@@ -29,6 +29,10 @@ export const control: { activate?: () => void; cancel?: () => void; onButton?: (
 export type Legend = { ok?: string; cancel?: string; x?: string; y?: string; menu?: string };
 let legend: Legend = {};
 const legendListeners = new Set<(l: Legend) => void>();
+/** The player's own page (page.tsx PlayerPage) is on screen: Steam's bar at the bottom says the player's buttons. */
+let pageThere = false;
+export const setPlayerPage = (on: boolean) => { pageThere = on; };
+export const onPlayerPage = () => pageThere;
 export const getLegend = () => legend;
 export function setLegend(l: Legend) {
   if (JSON.stringify(l) === JSON.stringify(legend)) return;

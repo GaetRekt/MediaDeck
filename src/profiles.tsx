@@ -1,6 +1,6 @@
 // Profile pages (YouTube, Twitch, Kick channels) and the YouTube video sheet, laid out like a console's video app: a
 // wide header over the banner or the picture, the main action first under the focus, a row of clear pill buttons.
-import { type ComponentType, ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { type ComponentType, ReactNode, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Focusable, GamepadButton } from '@decky/ui';
 import { FaArrowLeft, FaBell, FaCheck, FaCheckCircle, FaClock, FaCog, FaHeart, FaInfoCircle, FaListUl, FaPlay, FaRedo, FaUser } from 'react-icons/fa';
 import * as api from './api';
@@ -75,14 +75,17 @@ function Hero({ backdrop, children }: { backdrop?: string; children: ReactNode }
 // A video's sheet: its words on the ink, on the left, and its picture in its own frame on the right — never the words over the
 // picture: a YouTube thumbnail carries its own big letters, and the title laid on them could not be read. Nothing
 // covers the picture; it keeps its 16:9, as wide as the room left by the words allows (560 px at most).
+// `compact`: the buttons under it take a second line; the picture gives them its height, and « À suivre » stays where it is.
 export const VIDEO_THUMB_MAX = 560;
-export function VideoHero({ thumb, children }: { thumb?: string; children: ReactNode }) {
+export const VIDEO_THUMB_COMPACT = 440;
+export function VideoHero({ thumb, compact, children }: { thumb?: string; compact?: boolean; children: ReactNode }) {
   const [broken, setBroken] = useState(false);
+  const max = compact ? VIDEO_THUMB_COMPACT : VIDEO_THUMB_MAX;
   return (
     <div data-md-video-hero="" style={{ display: 'flex', alignItems: 'flex-end', gap: 40, margin: '0 16px 22px', paddingTop: 18, minWidth: 0 }}>
       <div data-md-video-words="" style={{ flex: '1 1 0', minWidth: 0, paddingBottom: 4 }}>{children}</div>
       {thumb && !broken ? <img data-md-video-thumb="" src={thumb} alt="" draggable={false} onError={() => setBroken(true)}
-        style={{ flex: `0 1 ${VIDEO_THUMB_MAX}px`, width: `min(${VIDEO_THUMB_MAX}px, 40%)`, minWidth: 0, aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 14,
+        style={{ flex: `0 1 ${max}px`, width: `min(${max}px, 40%)`, minWidth: 0, aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 14,
           background: cx.surface, boxShadow: `inset 0 0 0 1px ${cx.line}` }} /> : null}
     </div>
   );
@@ -200,8 +203,17 @@ export function VideoView({ id, onPlay, onOpen, Shelf, say }: { id: string; onPl
   // stopped from this sheet (Y): the place it stopped at until the backend says the one it kept
   const wasMine = useRef(false);
   useEffect(() => { if (playing.mine) wasMine.current = true; else if (wasMine.current) { wasMine.current = false; if (playing.at > 10) setResume(playing.at); } }, [playing.mine]);
+  // The buttons on two lines (« Revenir à la lecture · 12:34 » next to all the others, or a bigger text)
+  const pills = useRef<HTMLDivElement>(null);
+  const [twoLines, setTwoLines] = useState(false);
+  useLayoutEffect(() => {
+    const row = pills.current?.children;
+    if (row?.length) setTwoLines((row[row.length - 1] as HTMLElement).offsetTop > (row[0] as HTMLElement).offsetTop + 20);
+  });
   if (err) return <ErrorPanel error={err} />;
   if (!v) return <Loading />;
+  // Nothing to suggest (a channel's only video, a feed that does not answer): the description takes the room of « À suivre »
+  const alone = !v.related.length;
   const facts = [v.live ? '' : api.clock(v.duration), v.views ? `${api.compact(v.views)} ${tr('vues', 'views')}` : '', v.likes > 0 ? `${api.compact(v.likes)} ${tr('j’aime', 'likes')}` : '', down > 0 ? `${api.compact(down)} ${tr('je n’aime pas', 'dislikes')}` : '', v.date].filter(Boolean).join('  ·  ');
   const follow = async () => {
     try { await api.follow({ id: v.uploaderId, name: v.uploader, avatar: v.avatar }, !followed); setFollowed(!followed); say(!followed ? tr('Chaîne suivie', 'Channel followed') : tr('Chaîne retirée', 'Channel removed')); }
@@ -219,7 +231,7 @@ export function VideoView({ id, onPlay, onOpen, Shelf, say }: { id: string; onPl
   };
   return (
     <Focusable flow-children="column" style={{ padding: '12px 24px 40px' }}>
-      <VideoHero thumb={v.thumb}>
+      <VideoHero thumb={v.thumb} compact={twoLines}>
         <FitTitle text={plain(v.title)} base={32} lines={2} lineHeight={1.15} style={{ color: cx.text, fontWeight: 800, maxWidth: 1300 }} />
         <div style={{ color: cxMix(cx.text, 80), fontSize: fs(16), marginTop: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
           {v.live && <CxChip fill={cx.live}>{tr('En direct', 'Live')}</CxChip>}{facts}</div>
@@ -231,7 +243,7 @@ export function VideoView({ id, onPlay, onOpen, Shelf, say }: { id: string; onPl
         {(playing.mine ? playing.at : resume) > 10 && v.duration > 0 && <div style={{ height: 4, background: cxMix(cx.text, 20), borderRadius: 2, marginTop: 14, maxWidth: 520 }}>
           <div style={{ height: '100%', width: `${Math.min(100, ((playing.mine ? playing.at : resume) / v.duration) * 100)}%`, background: cx.accent, borderRadius: 2 }} /></div>}
       </VideoHero>
-      <Focusable autoFocus flow-children="row" onGamepadDirection={holdTop} style={{ display: 'flex', gap: 14, margin: '0 16px 20px', flexWrap: 'wrap', paddingRight: playing.clear }}>
+      <Focusable ref={pills} autoFocus flow-children="row" onGamepadDirection={holdTop} style={{ display: 'flex', gap: 14, margin: '0 16px 20px', flexWrap: 'wrap', paddingRight: playing.clear }}>
         {playing.mine ? <CxButton kind="main" className="md-first" icon={<FaPlay />} onClick={session.expand}>{backLabel(playing.at)}</CxButton>
           : <CxButton kind="main" className="md-first" icon={<FaPlay />} onClick={() => onPlay(v, false)}>{resume > 10 ? `${tr('Reprendre à', 'Resume at')} ${api.clock(resume)}` : tr('Lire', 'Play')}</CxButton>}
         {(resume > 10 || playing.mine) && <CxButton icon={<FaRedo />} onClick={() => onPlay(v, true)}>{tr('Depuis le début', 'From the start')}</CxButton>}
@@ -239,9 +251,9 @@ export function VideoView({ id, onPlay, onOpen, Shelf, say }: { id: string; onPl
         {!v.live && <CxButton on={queued} icon={queued ? <FaCheck /> : <FaListUl />} onClick={enqueue}>{queued ? tr('Dans la file', 'In the queue') : tr('Ajouter à la file', 'Add to the queue')}</CxButton>}
         {!v.live && <CxButton on={later} icon={later ? <FaCheck /> : <FaClock />} onClick={keep}>{later ? tr('Dans « Plus tard »', 'In “Watch later”') : tr('Plus tard', 'Watch later')}</CxButton>}
         <CxButton on={followed} icon={followed ? <FaCheck /> : <FaBell />} onClick={follow}>{followed ? tr('Abonné', 'Following') : tr('S’abonner', 'Follow')}</CxButton>
-        {v.description && <CxButton icon={<FaInfoCircle />} onClick={() => setAbout(!about)}>{about ? tr('Masquer la description', 'Hide the description') : tr('Description', 'Description')}</CxButton>}
+        {v.description && !alone && <CxButton icon={<FaInfoCircle />} onClick={() => setAbout(!about)}>{about ? tr('Masquer la description', 'Hide the description') : tr('Description', 'Description')}</CxButton>}
       </Focusable>
-      {about && <div style={{ margin: '0 16px' }}><LongText text={v.description} /></div>}
+      {(about || alone) && <div style={{ margin: '0 16px' }}><LongText text={v.description} /></div>}
       <Shelf row={{ key: 'rel' + id, title: tr('À suivre', 'Up next'), load: async () => v.related }} onOpen={onOpen} />
     </Focusable>
   );

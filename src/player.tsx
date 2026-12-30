@@ -10,11 +10,12 @@ import { FaCheck, FaPause, FaPlay, FaRedo } from 'react-icons/fa';
 import type HlsType from 'hls.js';
 import { engines } from './engines';   // hls.js and Shaka, loaded at the first playback (players.ts)
 import { Chapter, Segment, Settings, clock, freshManifest, keepVolume, onSettings, saveSettings, settings, throughRelay, wakeRelay, type Kept } from './api';
-import { colon, locale, plain, speedLabel, tr } from './i18n';
+import { colon, plain, speedLabel, tr } from './i18n';
+import { hourOf } from './steamClock';
 import { Chat, ChatLook, ChatSource, chatWidth } from './chat';
 import * as codecs from './codecs';
 import { CX_WORDS, CxChip, CxIcon, cx, cxMix, cxPageWidth, useLook } from './ui/console';
-import { get as sessionNow, getDuck, goesOn, onDuck, retake, setLegend, setPlaying, setRemote, setSleepFor, setStream, sleepFor, type Legend } from './session';
+import { get as sessionNow, getDuck, goesOn, onDuck, onPlayerPage, retake, setLegend, setPlaying, setRemote, setSleepFor, setStream, sleepFor, type Legend } from './session';
 import { playerButton, playerLegend, type PlayerState } from './gestures';
 import { RELAY_REFUSED, RETRY_MAX, audioLevel, effectiveVolume, retryDelay } from './background';
 import { useGame } from './useGame';
@@ -56,6 +57,8 @@ export type Source = { manifest: string; dash?: boolean; progressive?: boolean; 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 // During a game the player stays in the page, out of sight (1 px, transparent, no event): never drawn over a game.
 const HIDDEN: CSSProperties = { position: 'fixed', left: 0, top: 0, width: 1, height: 1, opacity: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: -1 };
+const LATE_MS = 1500;        // without a picture this long, « Chargement… »
+const ARRIVING_MS = 700;     // Steam's legend is still the page before's while the player's page opens
 const SLEEP = [0, 15, 30, 45, 60, 90, -1];   // minutes; -1: at the end of this video
 
 const LABEL: Record<string, [string, string]> = { sponsor: ['sponsor', 'sponsor'], selfpromo: ['autopromotion', 'self-promotion'],
@@ -468,6 +471,22 @@ export function Player({ source, onClose, onNext, onMinimize, mini = false, audi
       if (source.progressive && video.current) { video.current.removeAttribute('src'); video.current.load(); } };
   }, [manifest, attempt]);
 
+  // No picture yet, or none any more (the stream opens, or fills up again): said once it lasts. A slow start was a black
+  // screen at 0:00 with nothing to tell it from a failure.
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    let timer: any = 0;
+    const wait = () => { clearTimeout(timer); timer = setTimeout(() => setLate(true), LATE_MS); };
+    const here = () => { clearTimeout(timer); setLate(false); };
+    const waits = ['waiting', 'emptied'], shows = ['playing', 'canplay', 'ended'];
+    wait();
+    for (const n of waits) v.addEventListener(n, wait);
+    for (const n of shows) v.addEventListener(n, here);
+    return () => { clearTimeout(timer); for (const n of waits) v.removeEventListener(n, wait); for (const n of shows) v.removeEventListener(n, here); };
+  }, []);
+
   // Whether it really plays, for the screen kept on (guards.ts); and a stream that plays again after a cut.
   useEffect(() => {
     const v = video.current;
@@ -791,6 +810,11 @@ export function Player({ source, onClose, onNext, onMinimize, mini = false, audi
   const legend: Legend = playerLegend(gestureState(g));
   const legendKey = JSON.stringify(legend);
   useEffect(() => { if (!mini) setLegend(legend); }, [legendKey, mini]);
+  // Full screen opens at once, its page a moment later: until then Steam's bar at the bottom still says the buttons of the
+  // page before (« Agrandir la lecture » under a black picture). It waits for the player's own words.
+  const [arrived, setArrived] = useState(onPlayerPage);
+  const arriving = !mini && !arrived;
+  useEffect(() => { if (mini) { setArrived(false); return; } const id = setTimeout(() => setArrived(true), ARRIVING_MS); return () => clearTimeout(id); }, [mini]);
   // Steam's own bars stay over the player (its button legend at the bottom hid the controls at 800 px high):
   // measured each time the controls show, and kept clear.
   const box = useRef<HTMLDivElement>(null);
@@ -812,9 +836,10 @@ export function Player({ source, onClose, onNext, onMinimize, mini = false, audi
   const choiceRow = (on: boolean): CSSProperties => ({ padding: '12px 24px 12px 28px', fontSize: fs(20), display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24,
     background: on ? cx.surfaceFocus : 'transparent', color: on ? cx.accent : cx.text, fontWeight: on ? 600 : 500 });
   const reconnecting = !!retry && !error;
+  const loading = late && !error && !reconnecting && !paused && !ask && !upNext;
   return (
     <div ref={box} style={{ ...(audio ? HIDDEN : mini ? { ...miniStyle(view.corner, view.size), opacity: covered ? 0 : 1, transition: `opacity ${motionDur(200)} ease` } : { position: 'fixed', inset: 0, zIndex: 7000, background: cx.shade, cursor: visible ? 'default' : 'none' }), ...appearance.vars }}>
-      {!mini && !(visible || menu || upNext || ask) && <style>{quiet()}</style>}
+      {!mini && arriving ? <style>{quiet(0)}</style> : !mini && !(visible || menu || upNext || ask) && <style>{quiet()}</style>}
       <style>{`video::cue{color:${cx.text};background:${cxMix(cx.shade, 62)};text-shadow:0 1px 3px ${cx.shade};}`}</style>
       <video ref={video} style={{ width: !mini && chatOn && source.chat && (look.place || 'side') === 'side' ? `calc(100% - ${chatWidth(look.size)}px)` : '100%', height: '100%', objectFit: 'contain', background: cx.shade }} />
       {mini && !audio && <MiniBar source={source} now={now} dur={dur} paused={paused} note={error ? tr('Lecture interrompue', 'Playback stopped') : retry ? reconnectWords(retry) : ''} />}
@@ -828,6 +853,8 @@ export function Player({ source, onClose, onNext, onMinimize, mini = false, audi
         <div style={{ fontSize: fs(18), color: SOFT, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
           {tr(`Essai ${retry} sur ${RETRY_MAX}`, `Attempt ${retry} of ${RETRY_MAX}`)} · {source.live ? tr('reprend au direct', 'back at the live edge') : tr('reprend où elle était', 'back where it was')}</div>
       </div>}
+      {loading && <div className="md-player-loading" role="status" style={{ ...card, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', padding: '20px 28px', zIndex: 1,
+        display: 'flex', alignItems: 'center', gap: 12, fontSize: fs(22), fontWeight: 600 }}><CxIcon tone="busy" />{tr('Chargement…', 'Loading…')}</div>}
       {note && <div className="md-player-note" style={{ ...card, top: 124 + bars.top, right: 48, zIndex: 2, padding: '12px 20px 12px 24px', borderRadius: 12, fontSize: fs(20) }}>{note}</div>}
       {/* « Reprendre à 12:34 » or « Depuis le début », where the options open (bottom right) */}
       {ask && <div className="md-player-resume" style={{ ...card, right: 48, bottom: 132 + bars.bottom, zIndex: 3, minWidth: 420, padding: '8px 0 12px' }}>
@@ -916,7 +943,7 @@ function MiniBar({ source, now, dur, paused, note }: { source: Source; now: numb
 }
 
 const qualityLabel = (q: string) => q === 'auto' ? tr('Automatique', 'Automatic') : `${q}p${Number(q) >= 2160 ? ' (4K)' : Number(q) >= 1440 ? ' (QHD)' : Number(q) >= 1080 ? ' (HD)' : ''}`;
-const wall = (inSeconds: number) => new Date(Date.now() + inSeconds * 1000).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+const wall = (inSeconds: number) => hourOf(Date.now() + inSeconds * 1000);
 // The orange parts of the bar: YouTube's sponsors (SponsorBlock), Jellyfin's intro and credits; skipped, or offered with X.
 function segmentWords(youtube: boolean, mode: string) {
   const what = youtube ? tr('Sponsor', 'Sponsor') : tr('Intro et générique', 'Intro and credits');
@@ -984,4 +1011,4 @@ function steamBars(root: HTMLElement) {
 }
 // While nothing is shown over the picture, Steam's own button legend at the bottom goes away too (any button brings
 // both back).
-const quiet = () => { const fc = footerClass(); return fc ? `.${fc}{opacity:0 !important;transition:opacity ${motionDur(400)};}` : ''; };
+const quiet = (ms = 400) => { const fc = footerClass(); return fc ? `.${fc}{opacity:0 !important;transition:opacity ${ms ? motionDur(ms) : '0s'};}` : ''; };

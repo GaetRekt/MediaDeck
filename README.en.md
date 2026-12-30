@@ -22,14 +22,14 @@ when Steam is in French, English otherwise.
 
 | | |
 |---|---|
-| <img src="assets/screenshots/twitch.jpg" alt="Twitch tab: the most watched live streams as a mosaic" width="420"> | <img src="assets/screenshots/sheet.jpg" alt="A video's page: play, the channel, add to the queue, watch later, subscribe, description, up next" width="420"> |
-| <img src="assets/screenshots/player.jpg" alt="Full-screen player: title, end time, progress bar with the sponsored segment, button legend" width="420"> | <img src="assets/screenshots/settings.jpg" alt="Settings tab, Notifications section" width="420"> |
+| <img src="assets/screenshots/twitch.jpg" alt="Twitch tab: the most watched live streams as a mosaic" width="420"> | <img src="assets/screenshots/en/sheet.jpg" alt="A video's page: play, the channel, add to the queue, watch later, subscribe, description" width="420"> |
+| <img src="assets/screenshots/en/player.jpg" alt="Full-screen player: title, end time, progress bar with the sponsored segment, button legend" width="420"> | <img src="assets/screenshots/settings.jpg" alt="Settings tab, Notifications section" width="420"> |
 
 <p align="center"><img src="assets/screenshots/appearance.jpg" alt="Settings › Appearance: the scope (follow the console), the six palettes as cards (Waypoints chosen), then the color of each place, by name (amber, sky blue, brick…)" width="860"></p>
 
-<p align="center"><img src="assets/screenshots/mini.jpg" alt="The mini-player at the top right of the console's home screen" width="640"></p>
+<p align="center"><img src="assets/screenshots/en/mini.jpg" alt="The mini-player at the top right of the console's home screen" width="640"></p>
 
-<sub>Screenshots taken on a Linux living-room console, with Steam in French. The video is a free short film (Big Buck Bunny, Blender Foundation, CC BY).</sub>
+<sub>Screenshots taken on a Linux living-room console, with Steam in English for the video's page, the player and the mini-player, in French for the others. The video is <a href="https://peach.blender.org/">Big Buck Bunny</a>, © 2008 Blender Foundation, under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 license (CC BY 3.0)</a>.</sub>
 
 ## Contents
 

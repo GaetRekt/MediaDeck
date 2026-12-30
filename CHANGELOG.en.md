@@ -5,6 +5,20 @@
 The visible changes of each version. Archives and their checksums are on the
 [releases](https://github.com/GaetRekt/MediaDeck/releases) page.
 
+## 0.44.1
+
+**Player**
+- **A slow start shows**: after a second and a half without a picture, “Loading…” appears, at the start of a video and when it fills up again. The screen used to stay black without a word.
+- The time and “ends at” follow Steam's clock, on 12 or 24 hours. In English, the player was always on 12 hours, even when the console said “14:00”. The same goes for the end time of a Jellyfin film.
+- When full screen opens, the bar at the bottom no longer shows the buttons of the page before for a moment.
+
+**A video's page**
+- When the buttons take two lines, for instance while a video plays in its corner, the picture gives them room: the titles of “Up next” no longer slip under the bottom bar.
+- When there is nothing to suggest next, the description shows right away, instead of an empty half page.
+
+**Project page**
+- New pictures of the player, the mini-player and a video's page, in French and in English.
+
 ## 0.44.0
 
 **YouTube**

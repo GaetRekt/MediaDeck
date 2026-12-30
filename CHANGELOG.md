@@ -5,6 +5,20 @@
 Les changements visibles de chaque version. Les archives et leurs empreintes sont sur la page des
 [versions publiées](https://github.com/GaetRekt/MediaDeck/releases).
 
+## 0.44.1
+
+**Lecteur**
+- **Un démarrage lent se voit** : après une seconde et demie sans image, « Chargement… » s'affiche, au début d'une vidéo comme quand elle se remplit de nouveau. Avant, l'écran restait noir sans rien dire.
+- L'heure et « fin à » suivent l'horloge de Steam, sur 12 ou 24 heures. En anglais, le lecteur passait toujours sur 12 heures, même quand la console affichait « 14:00 ». Il en va de même pour l'heure de fin d'un film Jellyfin.
+- À l'ouverture du plein écran, la barre du bas ne montre plus un instant les boutons de la page d'avant.
+
+**Fiche d'une vidéo**
+- Quand les boutons prennent deux lignes, par exemple pendant qu'une vidéo joue dans son coin, la vignette leur laisse la place : les titres de « À suivre » ne passent plus sous la barre du bas.
+- Quand il n'y a rien à proposer ensuite, la description s'affiche directement, au lieu d'une moitié de page vide.
+
+**Page du projet**
+- Nouvelles captures du lecteur, du mini-lecteur et de la fiche d'une vidéo, en français et en anglais.
+
 ## 0.44.0
 
 **YouTube**

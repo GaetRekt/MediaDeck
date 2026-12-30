@@ -7,6 +7,6 @@
     "tags": ["media", "youtube", "piped", "twitch", "jellyfin", "sponsorblock", "console", "yt-dlp"],
     "description": "YouTube (sans instance, ou par Piped/Invidious), Twitch, Kick et Jellyfin dans un onglet de Steam, à la manette. · YouTube (no instance needed, or through Piped/Invidious), Twitch, Kick and Jellyfin in a Steam tab, made for the controller."
   },
-  "version": "0.44.0",
+  "version": "0.44.1",
   "main": "dist/index.js"
 }

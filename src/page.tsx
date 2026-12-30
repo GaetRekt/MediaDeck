@@ -93,7 +93,7 @@ export const openHome = () => openTab((visit.home() || 'youtube') as Parameters<
 // The player's page holds the controller's focus and hands the buttons to the player of the global layer (host.tsx).
 // Leaving it, by B or by any other way, sends the picture to its corner.
 export function PlayerPage() {
-  useEffect(() => { if (!session.get()) Navigation.NavigateBack(); return () => session.shrink(); }, []);
+  useEffect(() => { session.setPlayerPage(true); if (!session.get()) Navigation.NavigateBack(); return () => { session.setPlayerPage(false); session.shrink(); }; }, []);
   const c = session.control;
   // The page keeps the controller's focus. When it slipped away (a stream changing, the chat appearing), it fell
   // on Steam's own top bar, hidden behind the picture, and A opened Steam's search instead of choosing a quality.
